@@ -29,6 +29,10 @@ export default function Home() {
   const [selected, setSelected] = useState<Product | null>(null);
   const [toDelete, setToDelete] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const categories = Array.from(
+    new Set(products.map((p) => p.category))
+  );
+  const [category, setCategory] = useState('all');
 
 
   useEffect(() => {
@@ -41,13 +45,18 @@ export default function Home() {
   const filteredProducts = products.filter((product) => {
     const q = search.toLowerCase();
 
-    return (
+    const matchesSearch =
       product.id.toLowerCase().includes(q) ||
       product.name.toLowerCase().includes(q) ||
       product.description.toLowerCase().includes(q) ||
-      product.category.toLowerCase().includes(q)
-    );
+      product.category.toLowerCase().includes(q);
+
+    const matchesCategory =
+      category === 'all' || product.category === category;
+
+    return matchesSearch && matchesCategory;
   });
+
 
 
   return (
@@ -70,6 +79,19 @@ export default function Home() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             />
+            <select
+              className="border rounded px-3 py-2 text-sm bg-white"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+            >
+              <option value="all">All categories</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+
             <DialogTrigger asChild>
 
 
