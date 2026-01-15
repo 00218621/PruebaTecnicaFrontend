@@ -4,6 +4,7 @@ import { ProductsGrid } from '@/components/products/products-grid';
 import { ProductForm } from '@/components/products/product-form';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
+import { ProductSkeleton } from '@/components/products/product-skeleton';
 import {
   Dialog,
   DialogContent,
@@ -80,23 +81,32 @@ export default function Home() {
             </DialogContent>
           </Dialog>
         </div>
+      
+        {loading && (
+          
+          <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+            
+            {Array.from({ length: 8 }).map((_, i) => (
+              <ProductSkeleton key={i} />
+            ))}
+          </div>
+        )}
 
-        {loading && <p>Loading...</p>}
         {error && <p className="text-red-500">{error}</p>}
 
         {!loading && !error && (
           <div className="flex-1 overflow-auto">
 
-           
-              <ProductsGrid
-                products={products}
-                onEdit={(product) => {
-                  setSelected(product);
-                  setOpen(true);
-                }}
-                onDelete={(id) => setToDelete(id)}
-              />
-            
+
+            <ProductsGrid
+              products={products}
+              onEdit={(product) => {
+                setSelected(product);
+                setOpen(true);
+              }}
+              onDelete={(id) => setToDelete(id)}
+            />
+
           </div>
 
         )}

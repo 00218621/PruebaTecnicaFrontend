@@ -23,17 +23,21 @@ export const useProductsStore = create<ProductsState>((set) => ({
   loading: false,
   error: null,
 
-  fetchProducts: async () => {
-    set({ loading: true, error: null });
-    try {
-      const products = await getProducts();
-      set({ products });
-    } catch (err) {
+fetchProducts: async () => {
+  set({ loading: true, error: null });
+  try {
+    const products = await getProducts();
+    // artificial delay for better loading perception
+    await new Promise((resolve) => setTimeout(resolve, 600));
+
+    set({ products });
+    } catch {
       set({ error: 'Failed to load products' });
     } finally {
       set({ loading: false });
     }
   },
+
 
   addProduct: async (product) => {
     set({ loading: true, error: null });
