@@ -1,41 +1,140 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useProductsStore } from '@/store/products.store';
+import { ProductsGrid } from '@/components/products/products-grid';
+import { ProductForm } from '@/components/products/product-form';
+import { Button } from '@/components/ui/button';
+import { toast } from 'sonner';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import type { Product } from '@/api/products';
 
 export default function Home() {
-  const { products, fetchProducts, loading, error } =
-    useProductsStore();
+  const {
+    products,
+    fetchProducts,
+    addProduct,
+    editProduct,
+    removeProduct,
+    loading,
+    error,
+  } = useProductsStore();
+
+  const [open, setOpen] = useState(false);
+  const [selected, setSelected] = useState<Product | null>(null);
+  const [toDelete, setToDelete] = useState<string | null>(null);
+
 
   useEffect(() => {
     fetchProducts();
-  }, [fetchProducts]);
+    if (error) {
+      toast.error(error);
+    }
+  }, [fetchProducts, error]);
 
   return (
-    <div className="p-8">
-      <h1 className="text-2xl font-bold mb-4">
-        Products Test
-      </h1>
+    <div className="min-h-screen bg-gray-100 p-8">
+      <div className="max-w-6xl mx-auto flex flex-col h-[85vh]">
+        <div className="flex justify-between items-center" >
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900">
+              Products
+            </h1>
+            <p className="text-sm text-gray-500">
+              Manage your product catalog
+            </p>
+          </div>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button
+                onClick={() => setSelected(null)}
+              >
+                New Product
+              </Button>
+            </DialogTrigger>
 
-      {loading && <p>Loading...</p>}
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>
+                  {selected ? 'Edit Product' : 'New Product'}
+                </DialogTitle>
+              </DialogHeader>
 
-      {error && (
-        <p className="text-red-500">
-          {error}
-        </p>
-      )}
+              <ProductForm
+                initialData={selected}
+                onSubmit={(data) => {
+                  if (selected) {
+                    editProduct(selected.id, data);
+                    toast.success('Product updated successfully');
+                  } else {
+                    addProduct(data);
+                    toast.success('Product created successfully');
+                  }
+                  setOpen(false);
+                }}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
 
-      {!loading && !error && products.length === 0 && (
-        <p>No products found.</p>
-      )}
+        {loading && <p>Loading...</p>}
+        {error && <p className="text-red-500">{error}</p>}
 
-      {!loading && !error && products.length > 0 && (
-        <ul className="space-y-2">
-          {products.map((product) => (
-            <li key={product.id}>
-              {product.name} – ${product.price}
-            </li>
-          ))}
-        </ul>
-      )}
+        {!loading && !error && (
+          <div className="flex-1 overflow-auto">
+
+           
+              <ProductsGrid
+                products={products}
+                onEdit={(product) => {
+                  setSelected(product);
+                  setOpen(true);
+                }}
+                onDelete={(id) => setToDelete(id)}
+              />
+            
+          </div>
+
+        )}
+        <Dialog open={!!toDelete} onOpenChange={() => setToDelete(null)}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                Confirm deletion
+              </DialogTitle>
+            </DialogHeader>
+
+            <p className="text-sm text-gray-600">
+              Are you sure you want to delete this product?
+              This action cannot be undone.
+            </p>
+
+            <div className="flex justify-end gap-2 mt-4">
+              <Button
+                variant="outline"
+                onClick={() => setToDelete(null)}
+              >
+                Cancel
+              </Button>
+              <Button className="bg-red-600 text-white hover:bg-red-700"
+                variant="destructive"
+                onClick={() => {
+                  if (toDelete) removeProduct(toDelete);
+                  toast.success('Product deleted successfully');
+                  setToDelete(null);
+                }}
+              >
+                Delete
+              </Button>
+            </div>
+          </DialogContent>
+        </Dialog>
+
+      </div>
     </div>
   );
 }
