@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useProductsStore } from '@/store/products.store';
 import { ProductsGrid } from '@/components/products/products-grid';
-import { ProductForm } from '@/components/products/product-form';
 import { Button } from '@/components/ui/button';
+import { ProductForm } from '@/components/products/product-form';
 import { toast } from 'sonner';
 import { ProductSkeleton } from '@/components/products/product-skeleton';
 import {
@@ -28,6 +28,7 @@ export default function Home() {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState<Product | null>(null);
   const [toDelete, setToDelete] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
 
 
   useEffect(() => {
@@ -37,9 +38,21 @@ export default function Home() {
     }
   }, [fetchProducts, error]);
 
+  const filteredProducts = products.filter((product) => {
+    const q = search.toLowerCase();
+
+    return (
+      product.id.toLowerCase().includes(q) ||
+      product.name.toLowerCase().includes(q) ||
+      product.description.toLowerCase().includes(q) ||
+      product.category.toLowerCase().includes(q)
+    );
+  });
+
+
   return (
     <div className="min-h-screen bg-gray-100 p-8">
-      <div className="max-w-6xl mx-auto flex flex-col h-[85vh]">
+      <div className="max-w-6xl mx-auto flex flex-col ">
         <div className="flex justify-between items-center" >
           <div>
             <h1 className="text-3xl font-bold text-gray-900">
@@ -50,7 +63,16 @@ export default function Home() {
             </p>
           </div>
           <Dialog open={open} onOpenChange={setOpen}>
+            <input
+              type="text"
+              placeholder="Search by ID, name, description or category"
+              className="w-full max-w-sm border rounded px-3 py-2 text-sm"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
             <DialogTrigger asChild>
+
+
               <Button
                 onClick={() => setSelected(null)}
               >
@@ -81,11 +103,11 @@ export default function Home() {
             </DialogContent>
           </Dialog>
         </div>
-      
+
         {loading && (
-          
+
           <div className="grid gap-6 grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-            
+
             {Array.from({ length: 8 }).map((_, i) => (
               <ProductSkeleton key={i} />
             ))}
@@ -99,7 +121,7 @@ export default function Home() {
 
 
             <ProductsGrid
-              products={products}
+              products={filteredProducts}
               onEdit={(product) => {
                 setSelected(product);
                 setOpen(true);

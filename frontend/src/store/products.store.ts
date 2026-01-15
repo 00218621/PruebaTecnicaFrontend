@@ -28,7 +28,7 @@ fetchProducts: async () => {
   try {
     const products = await getProducts();
     // artificial delay for better loading perception
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    await new Promise((resolve) => setTimeout(resolve, 1000));
 
     set({ products });
     } catch {
