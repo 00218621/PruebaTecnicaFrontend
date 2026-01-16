@@ -37,6 +37,25 @@ Este proyecto corresponde a una **prueba técnica frontend** que implementa un *
 - UI moderna y responsive
 
 ---
+## 🧪 Testing
+
+El proyecto incluye **pruebas unitarias** enfocadas en:
+
+### Frontend
+- Renderizado de vistas principales
+- Comportamiento del store global (Zustand)
+- Filtros y búsqueda de productos
+
+
+#### Ejecutar tests
+
+```bash
+cd frontend
+npm run test
+```
+
+> Se utiliza **Vitest** junto con **@testing-library/react** para pruebas rápidas y confiables.
+
 
 ## ▶️ Ejecución del Proyecto
 
